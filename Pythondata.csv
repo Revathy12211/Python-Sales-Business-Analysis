@@ -1,0 +1,11 @@
+customer,city,sales,orders,category
+A,Chennai,50000,5,Electronics
+B,Chennai,20000,2,Clothing
+C,Madurai,15000,1,Electronics
+D,Trichy,40000,4,Furniture
+E,Chennai,30000,3,Clothing
+F,Madurai,10000,1,Electronics
+G,Trichy,25000,2,Furniture
+H,Chennai,35000,3,Clothing
+I,Madurai,28000,2,Electronics
+J,Trichy,45000,5,Furniture

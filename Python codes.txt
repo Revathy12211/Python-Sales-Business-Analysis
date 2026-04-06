@@ -1,0 +1,124 @@
+import pandas as pd
+
+# -----------------------------
+# Load Data
+# -----------------------------
+def load_data(path):
+    df = pd.read_csv(path)
+    return df
+
+
+# -----------------------------
+# Data Preparation
+# -----------------------------
+def prepare_data(df):
+    df["segment"] = df["sales"].apply(lambda x: "High" if x >= 30000 else "Low")
+    return df
+
+
+# -----------------------------
+# KPI Calculation
+# -----------------------------
+def calculate_kpis(df):
+    return {
+        "Total Revenue": df["sales"].sum(),
+        "Total Orders": df["orders"].sum(),
+        "Average Order Value": (df["sales"] / df["orders"]).mean()
+    }
+
+
+# -----------------------------
+# City Analysis
+# -----------------------------
+def city_analysis(df):
+    city_sales = df.groupby("city")["sales"].sum().sort_values(ascending=False)
+    top_city = city_sales.idxmax()
+    city_percent = (city_sales / city_sales.sum()) * 100
+    return city_sales, top_city, city_percent
+
+
+# -----------------------------
+# Customer Analysis
+# -----------------------------
+def customer_analysis(df):
+    top_customers = df.sort_values("sales", ascending=False).head(3)
+    high_value_df = df[df["sales"] >= 30000]
+
+    high_value_count = len(high_value_df)
+    high_value_percent = (high_value_df["sales"].sum() / df["sales"].sum()) * 100
+
+    return top_customers, high_value_count, high_value_percent
+
+
+# -----------------------------
+# Category Analysis
+# -----------------------------
+def category_analysis(df):
+    category_sales = df.groupby("category")["sales"].sum().sort_values(ascending=False)
+    top_category = category_sales.idxmax()
+    return category_sales, top_category
+
+
+# -----------------------------
+# Export Results (VERY SENIOR 🔥)
+# -----------------------------
+def export_results(df, city_sales, category_sales):
+    df.to_csv("processed_data.csv", index=False)
+    city_sales.to_csv("city_sales.csv")
+    category_sales.to_csv("category_sales.csv")
+
+
+# -----------------------------
+# Reporting (Clean Output)
+# -----------------------------
+def print_report(kpis, city_sales, top_city, city_percent,
+                 top_customers, high_value_count, high_value_percent,
+                 category_sales, top_category, df):
+
+    print("\n========== KPI SUMMARY ==========")
+    for k, v in kpis.items():
+        print(f"{k}: {v}")
+
+    print("\n========== CITY PERFORMANCE ==========")
+    print(city_sales)
+    print(f"\nTop City: {top_city}")
+    print("\nCity Contribution (%):")
+    print(city_percent.round(2))
+
+    print("\n========== CUSTOMER INSIGHTS ==========")
+    print("\nTop Customers:")
+    print(top_customers)
+    print(f"\nHigh-value Customers: {high_value_count}")
+    print(f"High-value Contribution: {high_value_percent:.2f}%")
+
+    print("\n========== CATEGORY PERFORMANCE ==========")
+    print(category_sales)
+    print(f"\nTop Category: {top_category}")
+
+    print("\n========== SEGMENT DISTRIBUTION ==========")
+    print(df["segment"].value_counts())
+
+
+# -----------------------------
+# MAIN PIPELINE
+# -----------------------------
+def main():
+    df = load_data("data.csv")
+    df = prepare_data(df)
+
+    kpis = calculate_kpis(df)
+    city_sales, top_city, city_percent = city_analysis(df)
+    top_customers, high_value_count, high_value_percent = customer_analysis(df)
+    category_sales, top_category = category_analysis(df)
+
+    export_results(df, city_sales, category_sales)
+
+    print_report(
+        kpis, city_sales, top_city, city_percent,
+        top_customers, high_value_count, high_value_percent,
+        category_sales, top_category, df
+    )
+
+
+if __name__ == "__main__":
+    main()
